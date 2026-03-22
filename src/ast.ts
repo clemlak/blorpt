@@ -17,7 +17,7 @@ export type FunctionDeclaration = {
   statements: Statement[];
 };
 
-export type Statement = LetStatement | ReturnStatement;
+export type Statement = LetStatement | ReturnStatement | GotoStatement;
 
 export type LetStatement = {
   type: 'LetStatement';
@@ -28,6 +28,11 @@ export type LetStatement = {
 export type ReturnStatement = {
   type: 'ReturnStatement';
   value: Expression;
+};
+
+export type GotoStatement = {
+  type: 'GotoStatement';
+  target: string;
 };
 
 export type Expression = IdentifierExpression | NumberLiteral;

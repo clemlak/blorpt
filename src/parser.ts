@@ -3,6 +3,7 @@ import * as ohm from 'ohm-js';
 import type {
   Expression,
   FunctionDeclaration,
+  GotoStatement,
   IdentifierExpression,
   LetStatement,
   NumberLiteral,
@@ -20,9 +21,10 @@ const grammar = ohm.grammar(String.raw`
     FunctionDeclaration = EntryModifier? "fn" ident FunctionBody
     EntryModifier = "@entry"
     FunctionBody = "{" Statement+ "}"
-    Statement = LetStatement | ReturnStatement
+    Statement = LetStatement | ReturnStatement | GotoStatement
     LetStatement = "let" ident "=" Expression ";"
     ReturnStatement = "return" Expression ";"
+    GotoStatement = "goto" ident ";"
     Expression = ident  -- identifier
                | number -- number
     ident = letter alnum*
@@ -78,6 +80,12 @@ const semantics = grammar.createSemantics().addOperation('ast', {
       type: 'ReturnStatement',
       value: value.ast() as Expression,
     } satisfies ReturnStatement;
+  },
+  GotoStatement(_goto, ident, _semicolon) {
+    return {
+      type: 'GotoStatement',
+      target: ident.sourceString,
+    } satisfies GotoStatement;
   },
   Expression_identifier(value) {
     return {
