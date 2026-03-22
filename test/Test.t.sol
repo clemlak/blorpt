@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.13;
+
+import {Test, console} from "forge-std/Test.sol";
+import {Deploy} from "./Deploy.sol";
+
+contract GeneralTest is Test, Deploy {
+    address public foo = address(0x123);
+
+    function test_return() public {
+        vm.etch(foo, hex"602a60005260206000f3");
+        (bool success, bytes memory data) = foo.call(new bytes(0));
+        assertEq(success, true);
+        console.logBytes(data);
+        uint256 value = abi.decode(data, (uint256));
+        assertEq(value, 42);
+    }
+
+    function test_store_and_return() public {
+        address target = deploy(hex"602a600055600b6011600039600b6000f360005460005260206000f3");
+        (bool success, bytes memory data) = target.call(new bytes(0));
+        assertEq(success, true);
+        console.logBytes(data);
+        uint256 value = abi.decode(data, (uint256));
+        assertEq(value, 42);
+        bytes32 storedValue = vm.load(target, bytes32(uint256(0)));
+        assertEq(uint256(storedValue), 42);
+    }
+}
