@@ -20,6 +20,9 @@ try {
   console.log('AST');
   console.log(JSON.stringify(program, null, 2));
   console.log('');
+  console.log('Entry selectors');
+  console.log(JSON.stringify(compilation.entrySelectors, null, 2));
+  console.log('');
   console.log('Storage slots');
   console.log(JSON.stringify(compilation.storageSlots, null, 2));
   console.log('');

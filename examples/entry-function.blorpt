@@ -1,0 +1,5 @@
+# Returns 42 from the entry function "read"
+# it from the entry function "read"
+
+@entry fn read
+  return 42

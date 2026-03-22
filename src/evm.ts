@@ -1,17 +1,27 @@
 export type Instruction =
   | { op: 'PUSH1'; value: number }
+  | { op: 'PUSH4'; value: number }
   | { op: 'PUSHLABEL'; label: string }
   | { op: 'LABEL'; name: string }
+  | { op: 'STOP' }
   | { op: 'SSTORE' }
   | { op: 'SLOAD' }
   | { op: 'MSTORE' }
   | { op: 'RETURN' }
   | { op: 'CODECOPY' }
   | { op: 'JUMP' }
-  | { op: 'JUMPDEST' };
+  | { op: 'JUMPDEST' }
+  | { op: 'JUMPI' }
+  | { op: 'EQ' }
+  | { op: 'LT' }
+  | { op: 'CALLDATALOAD' }
+  | { op: 'CALLDATASIZE' }
+  | { op: 'SHR' };
 
 const OPCODES = {
   PUSH1: 0x60,
+  PUSH4: 0x63,
+  STOP: 0x00,
   SSTORE: 0x55,
   SLOAD: 0x54,
   MSTORE: 0x52,
@@ -19,6 +29,12 @@ const OPCODES = {
   CODECOPY: 0x39,
   JUMP: 0x56,
   JUMPDEST: 0x5b,
+  JUMPI: 0x57,
+  EQ: 0x14,
+  LT: 0x10,
+  CALLDATALOAD: 0x35,
+  CALLDATASIZE: 0x36,
+  SHR: 0x1c,
 } as const;
 
 export function push1(value: number): Instruction {
@@ -27,6 +43,14 @@ export function push1(value: number): Instruction {
   }
 
   return { op: 'PUSH1', value };
+}
+
+export function push4(value: number): Instruction {
+  if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) {
+    throw new Error(`PUSH4 only supports integers between 0 and 4294967295. Received ${value}.`);
+  }
+
+  return { op: 'PUSH4', value: value >>> 0 };
 }
 
 export function pushLabel(label: string): Instruction {
@@ -48,6 +72,17 @@ export function encodeInstructions(instructions: Instruction[]): Uint8Array {
 
     if (instruction.op === 'PUSH1') {
       bytes.push(OPCODES.PUSH1, instruction.value);
+      continue;
+    }
+
+    if (instruction.op === 'PUSH4') {
+      bytes.push(
+        OPCODES.PUSH4,
+        (instruction.value >>> 24) & 0xff,
+        (instruction.value >>> 16) & 0xff,
+        (instruction.value >>> 8) & 0xff,
+        instruction.value & 0xff,
+      );
       continue;
     }
 
@@ -75,6 +110,10 @@ export function encodeInstructions(instructions: Instruction[]): Uint8Array {
 export function formatInstruction(instruction: Instruction): string {
   if (instruction.op === 'PUSH1') {
     return `PUSH1 0x${formatByte(instruction.value)}`;
+  }
+
+  if (instruction.op === 'PUSH4') {
+    return `PUSH4 0x${instruction.value.toString(16).padStart(8, '0')}`;
   }
 
   if (instruction.op === 'PUSHLABEL') {
@@ -136,6 +175,10 @@ function instructionSize(instruction: Instruction): number {
 
   if (instruction.op === 'PUSH1' || instruction.op === 'PUSHLABEL') {
     return 2;
+  }
+
+  if (instruction.op === 'PUSH4') {
+    return 5;
   }
 
   return 1;
