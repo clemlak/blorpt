@@ -1,4 +1,11 @@
 {
+  "name": "blorpt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "bun run index.ts",
+    "example": "bun run index.ts examples/store-and-return.blorpt"
+  },
   "dependencies": {
     "ohm-js": "^17.2.1"
   }

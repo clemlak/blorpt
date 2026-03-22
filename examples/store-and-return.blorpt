@@ -1,0 +1,6 @@
+# Stores 42 as "counter" in the contract's storage and returns it in the fallback function
+
+@storage let counter = 42
+
+@entry fn fallback
+  return counter

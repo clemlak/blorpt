@@ -1,0 +1,4 @@
+# Returns 42 from the fallback function
+
+@entry fn fallback
+  return 42
